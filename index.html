@@ -228,6 +228,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     letter-spacing:0.06em; text-transform:uppercase; color:var(--deco-black);
     background:var(--deco-gold); padding:2px 7px; border-radius:2px; vertical-align:middle;
   }
+  .allergy-box{ border:1px solid var(--deco-gold); border-left:5px solid var(--accent); background:rgba(196,62,28,0.08); border-radius:2px; padding:14px 18px; margin-bottom:26px; font-size:15px; line-height:1.6; color:var(--deco-cream); }
+  .allergy-box strong{ color:var(--deco-gold); letter-spacing:.06em; text-transform:uppercase; font-size:13px; }
   .coming-soon-banner{
     background:rgba(201,162,39,0.08); border:1px solid var(--deco-gold);
     border-radius:2px; padding:14px 18px; margin-bottom:26px;
@@ -341,6 +343,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     user-select:none;
   }
   .pick-item.selected{ border-color:var(--accent); background:rgba(196,62,28,0.14); }
+  .pick-count{ display:flex; align-items:center; gap:6px; margin-left:auto; }
+  .pick-count b{ min-width:16px; text-align:center; font-size:14px; }
+  .pick-count button{ width:26px; height:26px; border-radius:50%; border:1px solid var(--accent); background:transparent; color:inherit; font-size:16px; line-height:1; cursor:pointer; padding:0; }
+  .pick-count button:disabled{ opacity:0.35; cursor:not-allowed; }
   .pick-item.disabled{ opacity:0.35; cursor:not-allowed; }
   .pick-check{ width:16px;height:16px; border-radius:3px; border:1.5px solid var(--smoke-400); flex:none; }
   .pick-item.selected .pick-check{ border-color:var(--accent); background:var(--accent); position:relative; }
@@ -519,6 +525,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <span class="no-pork-badge">100% pork-free kitchen</span>
         <span class="no-pork-badge">Level 1 &amp; 2 Food Hygiene &amp; Safety Certified</span>
         <span class="no-pork-badge">NHS &amp; Student discount — 10% off, ID required at collection</span>
+      </div>
+      <div class="allergy-box" id="allergyAdvice">
+        <strong>Allergy advice</strong><br>
+        <b>Cornbread</b> contains <b>milk</b> and <b>egg</b>.<br>
+        Our <b>beef</b> (brisket, short rib, dino ribs, pastrami beef ribs and the brisket sandwich) is seasoned with <b>mustard</b>, <b>mustard seeds</b> and <b>coriander seeds</b>.<br>
+        Please tell us about any allergy or intolerance when you order (use the notes box) and ask us about any other item. We cook in a shared kitchen, so we can't guarantee any dish is completely free of allergens.
       </div>
       <div class="coming-soon-banner">
         <span class="coming-soon-tag">Coming soon</span>
@@ -706,6 +718,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <div class="field">
           <label for="custNotes">Notes for the kitchen (optional)</label>
           <textarea id="custNotes" rows="2" placeholder="Extra napkins, allergy info, etc."></textarea>
+          <div class="slot-note" style="margin-top:6px;">Allergies: cornbread contains milk &amp; egg; our beef is seasoned with mustard, mustard seeds &amp; coriander seeds. Please tell us about any allergy here.</div>
         </div>
       </div>
 
@@ -869,18 +882,18 @@ function openSumUp(){
 
 /* ---------------- Menu data (from the shop's printed menu) ---------------- */
 const MAINS = [
-  {id:'brisket', name:'Smoked Beef Brisket', unit:'per 100g', price:7.50},
+  {id:'brisket', name:'Smoked Beef Brisket', unit:'per 100g · contains mustard', price:7.50},
   {id:'chicken_thighs', name:'BBQ Chicken Thighs', unit:'2 pieces', price:7.00},
-  {id:'short_rib', name:'Short Rib', unit:'individual', price:11.50},
-  {id:'dino_ribs', name:'Dino Ribs', unit:'individual, larger than short ribs', price:16.50},
+  {id:'short_rib', name:'Short Rib', unit:'individual · contains mustard', price:11.50},
+  {id:'dino_ribs', name:'Dino Ribs', unit:'individual, larger than short ribs · contains mustard', price:16.50},
   {id:'hot_links', name:'Beef Hot Links', unit:'2 pieces', price:6.00},
   {id:'lamb_cutlets', name:'Grilled Lamb Cutlets', unit:'3 pieces', price:12.50},
   {id:'lamb_ribs', name:'Lamb Ribs', unit:'3 ribs', price:13.00},
   {id:'jerk_chicken', name:'Smoked Jerk Chicken Quarter', unit:'leg & thigh', price:8.00},
   {id:'wings', name:'BBQ Wings', unit:'6 pieces', price:6.50},
   {id:'fish_fillet', name:'Grilled Fish Fillet', unit:'', price:9.00},
-  {id:'pastrami_ribs', name:'Pastrami Beef Ribs', unit:'Every other week', price:12.00, special:true},
-  {id:'brisket_sandwich', name:'Brisket Sandwich', unit:'150g brisket, coleslaw, choice of BBQ sauce, brioche bread or brioche bun', price:8.50},
+  {id:'pastrami_ribs', name:'Pastrami Beef Ribs', unit:'Every other week · contains mustard', price:12.00, special:true},
+  {id:'brisket_sandwich', name:'Brisket Sandwich', unit:'150g brisket, coleslaw, choice of BBQ sauce, brioche bread or brioche bun · brisket contains mustard', price:8.50},
 ];
 const SIDES = [
   {id:'corn', name:'Corn on the Cob', unit:'BBQ butter', price:2.00},
@@ -888,7 +901,7 @@ const SIDES = [
   {id:'slaw', name:'Coleslaw', unit:'', price:2.50},
   {id:'pink_slaw', name:'Pickled Pink Slaw', unit:'tangy pickled red cabbage slaw', price:2.50},
   {id:'beans', name:'BBQ Baked Beans', unit:'', price:3.00},
-  {id:'cornbread', name:'Cornbread', unit:'2 slices', price:3.50},
+  {id:'cornbread', name:'Cornbread', unit:'2 slices · contains milk & egg', price:3.50},
   {id:'fries', name:'Seasoned Fries', unit:'house spice blend, cooked in beef tallow', price:4.50},
   {id:'waffle_fries', name:'Waffle Fries', unit:'crispy cut, cooked in beef tallow', price:4.00},
 ];
@@ -1107,23 +1120,32 @@ function switchBoxType(id){
 }
 function toggleBoxMain(id){
   const box = BOXES.find(b=>b.id===activeBoxType);
-  const idx = currentBox.mains.indexOf(id);
-  if(idx>-1){ currentBox.mains.splice(idx,1); }
-  else if(currentBox.mains.length < box.mains){ currentBox.mains.push(id); }
+  if(currentBox.mains.length < box.mains){ currentBox.mains.push(id); }
+  renderBoxEditor();
+}
+function removeBoxMain(id){
+  const i = currentBox.mains.lastIndexOf(id);
+  if(i>-1){ currentBox.mains.splice(i,1); }
   renderBoxEditor();
 }
 function toggleBoxSide(id){
   const box = BOXES.find(b=>b.id===activeBoxType);
-  const idx = currentBox.sides.indexOf(id);
-  if(idx>-1){ currentBox.sides.splice(idx,1); }
-  else if(currentBox.sides.length < box.sides){ currentBox.sides.push(id); }
+  if(currentBox.sides.length < box.sides){ currentBox.sides.push(id); }
+  renderBoxEditor();
+}
+function removeBoxSide(id){
+  const i = currentBox.sides.lastIndexOf(id);
+  if(i>-1){ currentBox.sides.splice(i,1); }
   renderBoxEditor();
 }
 function toggleBoxSauce(id){
   const box = BOXES.find(b=>b.id===activeBoxType);
-  const idx = currentBox.sauces.indexOf(id);
-  if(idx>-1){ currentBox.sauces.splice(idx,1); }
-  else if(currentBox.sauces.length < box.sauces){ currentBox.sauces.push(id); }
+  if(currentBox.sauces.length < box.sauces){ currentBox.sauces.push(id); }
+  renderBoxEditor();
+}
+function removeBoxSauce(id){
+  const i = currentBox.sauces.lastIndexOf(id);
+  if(i>-1){ currentBox.sauces.splice(i,1); }
   renderBoxEditor();
 }
 function toggleBoxDrink(id){
@@ -1160,26 +1182,35 @@ function renderBoxEditor(){
   const breadPool = box.breadsPool || SANDWICH_BREADS;
 
   const mainItems = mainPool.map(m=>{
-    const selected = currentBox.mains.includes(m.id);
+    const n = currentBox.mains.filter(x=>x===m.id).length;
+    const selected = n>0;
     const disabled = !selected && mainFull;
-    return `<div class="pick-item ${selected?'selected':''} ${disabled?'disabled':''}" onclick="${disabled?'':`toggleBoxMain('${m.id}')`}">
-      <span class="pick-check"></span><span>${m.name}${m.special?' <span class="special-badge">Special</span>':''}</span>
+    const canAdd = !mainFull;
+    return `<div class="pick-item ${selected?'selected':''} ${disabled?'disabled':''}" onclick="${canAdd?`toggleBoxMain('${m.id}')`:''}">
+      <span class="pick-check"></span><span style="flex:1">${m.name}${m.special?' <span class="special-badge">Special</span>':''}</span>
+      ${selected?`<span class="pick-count"><button type="button" aria-label="Remove one ${m.name}" onclick="event.stopPropagation();removeBoxMain('${m.id}')">−</button><b>${n}</b><button type="button" aria-label="Add one more ${m.name}" ${canAdd?'':'disabled'} onclick="event.stopPropagation();toggleBoxMain('${m.id}')">+</button></span>`:''}
     </div>`;
   }).join('');
 
-  const sideItems = sidePool.map(s=>{
-    const selected = currentBox.sides.includes(s.id);
+  const sideItems = sidePool.map(m=>{
+    const n = currentBox.sides.filter(x=>x===m.id).length;
+    const selected = n>0;
     const disabled = !selected && sideFull;
-    return `<div class="pick-item ${selected?'selected':''} ${disabled?'disabled':''}" onclick="${disabled?'':`toggleBoxSide('${s.id}')`}">
-      <span class="pick-check"></span><span>${s.name}</span>
+    const canAdd = !sideFull;
+    return `<div class="pick-item ${selected?'selected':''} ${disabled?'disabled':''}" onclick="${canAdd?`toggleBoxSide('${m.id}')`:''}">
+      <span class="pick-check"></span><span style="flex:1">${m.name}</span>
+      ${selected?`<span class="pick-count"><button type="button" aria-label="Remove one ${m.name}" onclick="event.stopPropagation();removeBoxSide('${m.id}')">−</button><b>${n}</b><button type="button" aria-label="Add one more ${m.name}" ${canAdd?'':'disabled'} onclick="event.stopPropagation();toggleBoxSide('${m.id}')">+</button></span>`:''}
     </div>`;
   }).join('');
 
-  const sauceItems = SAUCES.map(x=>{
-    const selected = currentBox.sauces.includes(x.id);
+  const sauceItems = SAUCES.map(m=>{
+    const n = currentBox.sauces.filter(x=>x===m.id).length;
+    const selected = n>0;
     const disabled = !selected && sauceFull;
-    return `<div class="pick-item ${selected?'selected':''} ${disabled?'disabled':''}" onclick="${disabled?'':`toggleBoxSauce('${x.id}')`}">
-      <span class="pick-check"></span><span>${x.name}</span>
+    const canAdd = !sauceFull;
+    return `<div class="pick-item ${selected?'selected':''} ${disabled?'disabled':''}" onclick="${canAdd?`toggleBoxSauce('${m.id}')`:''}">
+      <span class="pick-check"></span><span style="flex:1">${m.name}</span>
+      ${selected?`<span class="pick-count"><button type="button" aria-label="Remove one ${m.name}" onclick="event.stopPropagation();removeBoxSauce('${m.id}')">−</button><b>${n}</b><button type="button" aria-label="Add one more ${m.name}" ${canAdd?'':'disabled'} onclick="event.stopPropagation();toggleBoxSauce('${m.id}')">+</button></span>`:''}
     </div>`;
   }).join('');
 
@@ -1420,9 +1451,10 @@ function describeLine(item){
     const sidePool = box.sidesPool || SIDES;
     const drinkPool = box.drinksPool || DRINKS;
     const breadPool = box.breadsPool || SANDWICH_BREADS;
-    const mainNames = item.mains.map(id=>mainPool.find(m=>m.id===id).name).join(', ');
-    const sideNames = item.sides.map(id=>sidePool.find(s=>s.id===id).name).join(', ');
-    const sauceNames = item.sauces.map(id=>SAUCES.find(s=>s.id===id).name).join(', ');
+    const group = (ids,pool)=>{ const c={}; ids.forEach(id=>{c[id]=(c[id]||0)+1;}); return Object.keys(c).map(id=>(c[id]>1?c[id]+' × ':'')+pool.find(x=>x.id===id).name).join(', '); };
+    const mainNames = group(item.mains, mainPool);
+    const sideNames = group(item.sides, sidePool);
+    const sauceNames = group(item.sauces, SAUCES);
     const drinkNames = (item.drinks||[]).map(id=>drinkPool.find(d=>d.id===id).name).join(', ');
     const breadNames = (item.breads||[]).map(id=>breadPool.find(b=>b.id===id).name).join(', ');
     const freeSideName = box.freeSideId ? (SIDES.find(s=>s.id===box.freeSideId)||{}).name : null;
