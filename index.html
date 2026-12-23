@@ -1744,24 +1744,15 @@ function copySiteLink(){
   });
 }
 
-async function saveFile(filename, blob){
-  try{
-    if(!window.claude || !window.claude.use){
-      const msg = document.getElementById('copyMsg');
-      if(msg) msg.textContent = "Downloads aren't available in this view.";
-      return;
-    }
-    const downloads = await window.claude.use('downloads');
-    if(!downloads){
-      const msg = document.getElementById('copyMsg');
-      if(msg) msg.textContent = "Downloads aren't available in this view.";
-      return;
-    }
-    await downloads.save({ filename, data: blob });
-  }catch(e){
-    const msg = document.getElementById('copyMsg');
-    if(msg && e && e.code !== 'declined') msg.textContent = "Couldn't save the file — try again.";
-  }
+function saveFile(filename, blob){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 60000);
 }
 
 function downloadQr({qrHolderId, filename, heading, sub}){
@@ -1838,6 +1829,10 @@ function nextCollectionSaturday(){
   const cutoff = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() - 1, 15, 0, 0);
   const closed = d >= cutoff;
   if(closed) sat.setDate(sat.getDate() + 7);
+  // Saturdays we're shut (year-month-day)
+  const SHUT = ['2026-12-26'];
+  const key = x => x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+  while(SHUT.includes(key(sat))) sat.setDate(sat.getDate() + 7);
   return { sat, closed };
 }
 function renderHeroDate(){
@@ -1845,7 +1840,9 @@ function renderHeroDate(){
   const opts = { weekday:'long', month:'long', day:'numeric' };
   document.getElementById('heroDate').textContent = sat.toLocaleDateString('en-GB', opts);
   const tag = document.getElementById('heroDate').previousElementSibling;
-  if(tag) tag.textContent = closed ? 'NEXT SATURDAY' : 'THIS SATURDAY';
+  const soon = sat - Date.now() < 6*24*60*60*1000;
+  const boxingDay = Date.now() < Date.parse('2026-12-27T00:00:00Z');
+  if(tag) tag.textContent = boxingDay ? 'CLOSED BOXING DAY · NEXT OPEN' : (soon && !closed ? 'THIS SATURDAY' : 'NEXT SATURDAY');
 }
 setInterval(renderHeroDate, 60000);
 
