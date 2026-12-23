@@ -343,10 +343,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     user-select:none;
   }
   .pick-item.selected{ border-color:var(--accent); background:rgba(196,62,28,0.14); }
-  .pick-count{ display:flex; align-items:center; gap:6px; margin-left:auto; }
-  .pick-count b{ min-width:16px; text-align:center; font-size:14px; }
-  .pick-count button{ width:26px; height:26px; border-radius:50%; border:1px solid var(--accent); background:transparent; color:inherit; font-size:16px; line-height:1; cursor:pointer; padding:0; }
-  .pick-count button:disabled{ opacity:0.35; cursor:not-allowed; }
+  .pick-stepper{ display:flex; align-items:center; gap:6px; margin-left:auto; }
+  .pick-stepper b{ min-width:16px; text-align:center; font-size:14px; }
+  .pick-stepper button{ width:26px; height:26px; border-radius:50%; border:1px solid var(--accent); background:transparent; color:inherit; font-size:16px; line-height:1; cursor:pointer; padding:0; }
+  .pick-stepper button:disabled{ opacity:0.35; cursor:not-allowed; }
   .pick-item.disabled{ opacity:0.35; cursor:not-allowed; }
   .pick-check{ width:16px;height:16px; border-radius:3px; border:1.5px solid var(--smoke-400); flex:none; }
   .pick-item.selected .pick-check{ border-color:var(--accent); background:var(--accent); position:relative; }
@@ -498,7 +498,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <div class="hero-card">
       <div class="tag">THIS SATURDAY</div>
       <h3 id="heroDate">—</h3>
-      <p>Collection at 31 Catford Hill, SE6 4NU. Last orders Thursday midday — the brisket and ribs go on the smoker Friday night.</p>
+      <p>Collection at 31 Catford Hill, SE6 4NU. Last orders Friday 3pm — the brisket and ribs go on the smoker Friday night.</p>
       <div class="hero-slots">
         <div class="slot-pill">12:30–13:00</div>
         <div class="slot-pill">15:30–16:00</div>
@@ -535,7 +535,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       </div>
       <div class="coming-soon-banner">
         <span class="coming-soon-tag">Coming soon</span>
-        Brisket Burnt Ends are taking a short break and will be back soon — and we're also bringing in <strong>Mutton Shoulder</strong> in the near future. Watch this space.
+        Brisket Burnt Ends are taking a short break and will be back soon — and we're also bringing in <strong>Mutton Shoulder</strong> and <strong>Smoked Spatchcocked Chicken</strong> in the near future. Watch this space.
       </div>
       <div class="menu-grid">
         <div class="menu-panel">
@@ -709,6 +709,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <div class="collection-note-sub">No parking outside — it's a red route box. Nearest car park is at Halfords, about 5 minutes away.</div>
         </div>
 
+        <div class="field" id="f-code">
+          <label for="returnCode">Return customer code (optional)</label>
+          <div style="display:flex; gap:8px;">
+            <input id="returnCode" type="text" placeholder="Enter your code" autocomplete="off" style="flex:1; text-transform:uppercase;">
+            <button type="button" class="btn btn-ghost" onclick="applyReturnCode()">Apply</button>
+          </div>
+          <div class="slot-note" id="codeMsg" style="margin-top:6px;">Ordered with us before? Use your return customer code for 10% off.</div>
+        </div>
+
         <div class="field">
           <label class="discount-check">
             <input type="checkbox" id="discountCheck" onchange="toggleDiscount()">
@@ -765,7 +774,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <button class="btn btn-ghost btn-block" style="margin-top:10px;" onclick="downloadQr({qrHolderId:'siteQr', filename:'ember-rye-smokehouse-poster-qr.png', heading:'Scan to pre-order', sub:'Saturdays only · collection at the window'})">Download QR (PNG)</button>
       </div>
       <div>
-        <p style="color:var(--text-muted); font-size:15px; max-width:42ch;">This code always points to this page, so it's safe to print once and reuse every week. Last orders Thursday midday — the smoker gets loaded Friday night.</p>
+        <p style="color:var(--text-muted); font-size:15px; max-width:42ch;">This code always points to this page, so it's safe to print once and reuse every week. Last orders Friday 3pm — the smoker gets loaded Friday night.</p>
       </div>
     </div>
   </div>
@@ -957,6 +966,8 @@ const BOXES = [
   {id:'sandwich_deal', name:'Sandwich Deal', mains:1, sides:1, sauces:0, drinks:1, breads:1,
     mainsPool:SANDWICH_DEAL_MAINS, sidesPool:SANDWICH_DEAL_SIDES, drinksPool:DRINKS, breadsPool:SANDWICH_BREADS,
     price:12.50, desc:'Brisket sandwich, a side of fries and a can — mention your BBQ sauce choice in the notes.'},
+  {id:'reset', name:'New Year Reset Box', mains:1, sides:2, sauces:1, drinks:1, mainsPool:MAINS_NO_DINO, price:11.50, promo:true,
+    desc:'New Year special: 1 main, 2 sides, a sauce and a free can. Saturdays 2, 9 & 16 January only.'},
   {id:'dino_box', name:'Dino Rib Box', mains:1, sides:2, sauces:1,
     mainsPool:DINO_BOX_MAINS, price:19.50, desc:'1 Dino Rib — bigger than our short rib — with 2 sides and a sauce of your choice.'},
 ];
@@ -1109,8 +1120,15 @@ function switchMode(mode){
 }
 
 /* ---------------- Box builder ---------------- */
+// Promo boxes only show while the next collection Saturday is 2, 9 or 16 January 2027.
+function boxVisible(b){
+  if(!b.promo) return true;
+  const { sat } = nextCollectionSaturday();
+  return sat.getFullYear()===2027 && sat.getMonth()===0 && [2,9,16].includes(sat.getDate());
+}
 function renderBoxTabs(){
-  document.getElementById('boxTabs').innerHTML = BOXES.map(b=>`
+  if(!boxVisible(BOXES.find(b=>b.id===activeBoxType))){ activeBoxType = BOXES[0].id; newCurrentBox(activeBoxType); renderBoxEditor(); }
+  document.getElementById('boxTabs').innerHTML = BOXES.filter(boxVisible).map(b=>`
     <div class="box-tab ${b.id===activeBoxType?'active':''}" onclick="switchBoxType('${b.id}')">${b.name}</div>
   `).join('');
 }
@@ -1190,7 +1208,7 @@ function renderBoxEditor(){
     const canAdd = !mainFull;
     return `<div class="pick-item ${selected?'selected':''} ${disabled?'disabled':''}" onclick="${canAdd?`toggleBoxMain('${m.id}')`:''}">
       <span class="pick-check"></span><span style="flex:1">${m.name}${m.special?' <span class="special-badge">Special</span>':''}</span>
-      ${selected?`<span class="pick-count"><button type="button" aria-label="Remove one ${m.name}" onclick="event.stopPropagation();removeBoxMain('${m.id}')">−</button><b>${n}</b><button type="button" aria-label="Add one more ${m.name}" ${canAdd?'':'disabled'} onclick="event.stopPropagation();toggleBoxMain('${m.id}')">+</button></span>`:''}
+      ${selected?`<span class="pick-stepper"><button type="button" aria-label="Remove one ${m.name}" onclick="event.stopPropagation();removeBoxMain('${m.id}')">−</button><b>${n}</b><button type="button" aria-label="Add one more ${m.name}" ${canAdd?'':'disabled'} onclick="event.stopPropagation();toggleBoxMain('${m.id}')">+</button></span>`:''}
     </div>`;
   }).join('');
 
@@ -1201,7 +1219,7 @@ function renderBoxEditor(){
     const canAdd = !sideFull;
     return `<div class="pick-item ${selected?'selected':''} ${disabled?'disabled':''}" onclick="${canAdd?`toggleBoxSide('${m.id}')`:''}">
       <span class="pick-check"></span><span style="flex:1">${m.name}</span>
-      ${selected?`<span class="pick-count"><button type="button" aria-label="Remove one ${m.name}" onclick="event.stopPropagation();removeBoxSide('${m.id}')">−</button><b>${n}</b><button type="button" aria-label="Add one more ${m.name}" ${canAdd?'':'disabled'} onclick="event.stopPropagation();toggleBoxSide('${m.id}')">+</button></span>`:''}
+      ${selected?`<span class="pick-stepper"><button type="button" aria-label="Remove one ${m.name}" onclick="event.stopPropagation();removeBoxSide('${m.id}')">−</button><b>${n}</b><button type="button" aria-label="Add one more ${m.name}" ${canAdd?'':'disabled'} onclick="event.stopPropagation();toggleBoxSide('${m.id}')">+</button></span>`:''}
     </div>`;
   }).join('');
 
@@ -1212,7 +1230,7 @@ function renderBoxEditor(){
     const canAdd = !sauceFull;
     return `<div class="pick-item ${selected?'selected':''} ${disabled?'disabled':''}" onclick="${canAdd?`toggleBoxSauce('${m.id}')`:''}">
       <span class="pick-check"></span><span style="flex:1">${m.name}</span>
-      ${selected?`<span class="pick-count"><button type="button" aria-label="Remove one ${m.name}" onclick="event.stopPropagation();removeBoxSauce('${m.id}')">−</button><b>${n}</b><button type="button" aria-label="Add one more ${m.name}" ${canAdd?'':'disabled'} onclick="event.stopPropagation();toggleBoxSauce('${m.id}')">+</button></span>`:''}
+      ${selected?`<span class="pick-stepper"><button type="button" aria-label="Remove one ${m.name}" onclick="event.stopPropagation();removeBoxSauce('${m.id}')">−</button><b>${n}</b><button type="button" aria-label="Add one more ${m.name}" ${canAdd?'':'disabled'} onclick="event.stopPropagation();toggleBoxSauce('${m.id}')">+</button></span>`:''}
     </div>`;
   }).join('');
 
@@ -1507,13 +1525,28 @@ function goToCheckout(){
 }
 
 let hasDiscount = false;
+let codeApplied = false;
+// Return customer code: 10% off. Valid until end of Sunday 31 January 2027. Not combined with NHS/Student (one 10% only).
+const RETURN_CODE = 'ERBACK10';
+const RETURN_CODE_UNTIL = new Date(2027, 0, 31, 23, 59, 59);
 function toggleDiscount(){
   hasDiscount = document.getElementById('discountCheck').checked;
   renderCheckoutSummary();
 }
+function applyReturnCode(){
+  const v = document.getElementById('returnCode').value.trim().toUpperCase();
+  const msg = document.getElementById('codeMsg');
+  if(!v){ msg.textContent = 'Enter your code first.'; return; }
+  if(v !== RETURN_CODE){ codeApplied = false; msg.textContent = 'Sorry, that code isn\u2019t recognised.'; }
+  else if(new Date() > RETURN_CODE_UNTIL){ codeApplied = false; msg.textContent = 'That code has expired.'; }
+  else { codeApplied = true; msg.textContent = '10% return customer discount applied (can\u2019t be combined with the NHS/Student discount).'; }
+  renderCheckoutSummary();
+}
+function discountOn(){ return hasDiscount || codeApplied; }
+function discountType(){ return hasDiscount ? 'nhs' : (codeApplied ? 'code' : ''); }
 function finalTotal(){
   const total = cartTotal();
-  return hasDiscount ? total * 0.9 : total;
+  return discountOn() ? total * 0.9 : total;
 }
 
 function renderCheckoutSummary(){
@@ -1528,9 +1561,9 @@ function renderCheckoutSummary(){
         <div class="ticket-line-items">${detail}</div>
       </div>`;
     }).join('');
-    if(hasDiscount){
+    if(discountOn()){
       el.innerHTML += `<div class="ticket-line">
-        <div class="ticket-line-top"><span>NHS / Student discount (10%)</span><span>-${money(cartTotal()*0.1)}</span></div>
+        <div class="ticket-line-top"><span>${hasDiscount?'NHS / Student discount (10%)':'Return customer code (10%)'}</span><span>-${money(cartTotal()*0.1)}</span></div>
       </div>`;
     }
   }
@@ -1601,14 +1634,14 @@ function confirmOrder(){
     return `${title} — ${detail.replace(/<br>/g,' / ')}`;
   });
 
-  lastOrder = { orderId, name, phone, email, slot, notes, total: finalTotal(), discounted: hasDiscount, itemLines, contactPref };
+  lastOrder = { orderId, name, phone, email, slot, notes, total: finalTotal(), discounted: discountOn(), discType: discountType(), itemLines, contactPref };
 
   document.getElementById('confirmIdTop').textContent = 'ORDER ' + orderId;
   document.getElementById('confirmDetail').innerHTML = `
     <strong>${name}</strong><br>
     Pickup: <strong>Saturday, ${slot}</strong><br>
     ${itemLines.map(l=>'• '+l).join('<br>')}<br>
-    ${hasDiscount ? 'NHS/Student discount applied (10% — bring ID)<br>' : ''}
+    ${discountOn() ? (hasDiscount ? 'NHS/Student discount applied (10% — bring ID)<br>' : 'Return customer code applied (10%)<br>') : ''}
     Total due at pickup: <strong>${money(finalTotal())}</strong>
     ${notes ? '<br>Note: '+notes : ''}
   `;
@@ -1632,7 +1665,9 @@ function confirmOrder(){
   document.getElementById('confirmOverlay').classList.add('open');
 
   cart = [];
-  hasDiscount = false;
+  hasDiscount = false; codeApplied = false;
+  const rc = document.getElementById('returnCode'); if(rc) rc.value='';
+  const cm = document.getElementById('codeMsg'); if(cm) cm.textContent='Ordered with us before? Use your return customer code for 10% off.';
   const dc = document.getElementById('discountCheck');
   if(dc) dc.checked = false;
   renderTicket();
@@ -1641,7 +1676,7 @@ function confirmOrder(){
 
 function renderConfirmActions(){
   const el = document.getElementById('confirmActions');
-  const discountLine = lastOrder.discounted ? '\nNHS/Student discount applied (10% — ID required at collection)' : '';
+  const discountLine = lastOrder.discounted ? (lastOrder.discType==='code' ? '\nReturn customer code applied (10%)' : '\nNHS/Student discount applied (10% — ID required at collection)') : '';
   const summaryText = `New order — Ember’s & Rye Smokehouse\nOrder ${lastOrder.orderId}\nName: ${lastOrder.name}\nPhone: ${lastOrder.phone}\nPickup: Saturday ${lastOrder.slot}\n${lastOrder.itemLines.join('\n')}${discountLine}\nTotal: ${money(lastOrder.total)}${lastOrder.notes ? '\nNote: '+lastOrder.notes : ''}`;
   const ticketLink = orderLink(lastOrder,'o');
   const wa = `https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(summaryText + '\n\nPickup ticket (QR): ' + ticketLink)}`;
@@ -1796,15 +1831,17 @@ function roundRect(ctx, x, y, w, h, r){
 }
 
 /* ---------------- Upcoming Saturday label ---------------- */
-function renderHeroDate(){
-  // Orders close Thursday 12:00 (UK time). After that, show the following Saturday.
-  const now = new Date();
-  const d = new Date(now.toLocaleString('en-US', {timeZone:'Europe/London'}));
-  const diff = (6 - d.getDay() + 7) % 7;
-  const sat = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diff);
-  const cutoff = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() - 2, 12, 0, 0);
+function nextCollectionSaturday(){
+  // Orders close Friday 15:00 (UK time). After that, the following Saturday.
+  const d = new Date(new Date().toLocaleString('en-US', {timeZone:'Europe/London'}));
+  const sat = new Date(d.getFullYear(), d.getMonth(), d.getDate() + ((6 - d.getDay() + 7) % 7));
+  const cutoff = new Date(sat.getFullYear(), sat.getMonth(), sat.getDate() - 1, 15, 0, 0);
   const closed = d >= cutoff;
   if(closed) sat.setDate(sat.getDate() + 7);
+  return { sat, closed };
+}
+function renderHeroDate(){
+  const { sat, closed } = nextCollectionSaturday();
   const opts = { weekday:'long', month:'long', day:'numeric' };
   document.getElementById('heroDate').textContent = sat.toLocaleDateString('en-GB', opts);
   const tag = document.getElementById('heroDate').previousElementSibling;
@@ -1825,7 +1862,7 @@ renderStickerQr();
 renderMenuQrs();
 
 /* ================= Per-order ticket links, QR and staff collection check ================= */
-const SITE_BASE = 'https://mrriley243-cell.github.io/Embers-Rye-Smokehouse/';
+const SITE_BASE = 'http://embersryesmokehouse.co.uk/';
 const STAFF_PIN = '2468';   // change this to your own PIN
 
 function b64uEnc(obj){
@@ -1841,12 +1878,12 @@ function b64uDec(str){
 }
 function orderPayload(o, compact){
   return {
-    i:o.orderId, n:String(o.name).slice(0,30), s:o.slot, t:o.total, d:o.discounted?1:0,
+    i:o.orderId, n:String(o.name).slice(0,30), s:o.slot, t:o.total, d:o.discounted?(o.discType==='code'?2:1):0,
     l:o.itemLines.slice(0,12).map(l=> compact ? l.split(' — ')[0].slice(0,32) : l.slice(0,110))
   };
 }
 function orderLink(o, mode){ return SITE_BASE + '#' + mode + '=' + b64uEnc(orderPayload(o, mode==='c')); }
-function payloadToOrder(p){ return { orderId:p.i, name:p.n, slot:p.s, total:p.t, discounted:!!p.d, itemLines:p.l||[] }; }
+function payloadToOrder(p){ return { orderId:p.i, name:p.n, slot:p.s, total:p.t, discounted:!!p.d, discType:(p.d===2?'code':'nhs'), itemLines:p.l||[] }; }
 function esc(t){ return String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 function drawQr(holder, text, size){
@@ -1873,7 +1910,7 @@ function showTicket(p){
   document.getElementById('tkDetail').innerHTML =
     '<strong>'+esc(o.name)+'</strong><br>Pickup: <strong>Saturday, '+esc(o.slot)+'</strong><br>'+
     o.itemLines.map(l=>'• '+esc(l)).join('<br>')+'<br>'+
-    (o.discounted?'NHS/Student discount applied (10% — bring ID)<br>':'')+
+    (o.discounted?(o.discType==='code'?'Return customer code applied (10%)<br>':'NHS/Student discount applied (10% — bring ID)<br>'):'')+
     'Total due at pickup: <strong>'+money(o.total)+'</strong>';
   document.getElementById('ticketOverlay').classList.add('open');
 }
@@ -1892,7 +1929,7 @@ function showCheck(p){
   document.getElementById('ckDetail').innerHTML =
     '<strong>'+esc(o.name)+'</strong><br>Pickup slot: <strong>'+esc(o.slot)+'</strong><br>'+
     o.itemLines.map(l=>'• '+esc(l)).join('<br>')+'<br>'+
-    (o.discounted?'<strong>NHS/Student 10% — check ID</strong><br>':'')+
+    (o.discounted?(o.discType==='code'?'<strong>Return customer code 10%</strong><br>':'<strong>NHS/Student 10% — check ID</strong><br>'):'')+
     'Total due: <strong>'+money(o.total)+'</strong>';
   document.getElementById('ckMark').style.display = done ? 'none' : 'block';
   document.getElementById('ckPinRow').style.display = 'none';
@@ -1910,7 +1947,7 @@ function markCollected(){
   const c = getCollected();
   c[currentCheck.orderId] = { t:new Date().toISOString(), n:currentCheck.name, v:currentCheck.total };
   lsSet('erCollected', JSON.stringify(c));
-  showCheck({ i:currentCheck.orderId, n:currentCheck.name, s:currentCheck.slot, t:currentCheck.total, d:currentCheck.discounted?1:0, l:currentCheck.itemLines });
+  showCheck({ i:currentCheck.orderId, n:currentCheck.name, s:currentCheck.slot, t:currentCheck.total, d:currentCheck.discounted?(currentCheck.discType==='code'?2:1):0, l:currentCheck.itemLines });
   renderCollectedList();
 }
 
